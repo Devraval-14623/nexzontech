@@ -52,7 +52,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   text-decoration: none;
 }
 .brand { border: 0; padding: 0; background: transparent; }
-.brand img, .footer-brand img { width: 42px; height: 42px; }
+.brand img, .footer-brand img { width: 42px; height: 42px; object-fit: contain; }
 .brand span, .footer-brand span {
   font-weight: 700;
   font-size: 12px;
