@@ -188,12 +188,21 @@ document.querySelector(".contact-form").addEventListener("submit", async (event)
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, email, service, idea }),
     });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Unable to send your enquiry");
+    const hasJsonResponse = response.headers.get("content-type")?.includes("application/json");
+    const result = hasJsonResponse
+      ? await response.json()
+      : {};
+    if (!response.ok) {
+      throw new Error(result.error || (hasJsonResponse
+        ? "Unable to send your enquiry"
+        : "The online enquiry service isn’t connected yet. Please email nexzontechnologies@gmail.com."));
+    }
     form.reset();
     status.textContent = "Thanks — your enquiry has been received. Nexzon Technologies will follow up.";
   } catch (error) {
-    status.textContent = error.message;
+    status.textContent = error instanceof TypeError || error instanceof SyntaxError
+      ? "The online enquiry service isn’t connected yet. Please email nexzontechnologies@gmail.com."
+      : error.message;
   } finally {
     submitButton.disabled = false;
   }
