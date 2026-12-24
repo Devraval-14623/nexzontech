@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nexzon Admin Login</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #07090d; color: #f3efdf; font-family: system-ui, sans-serif; }
+      form { width: min(360px, calc(100vw - 40px)); padding: 28px; border: 1px solid #4f554d; border-radius: 16px; background: #11150f; }
+      h1 { margin-top: 0; }
+      input, button { width: 100%; box-sizing: border-box; min-height: 48px; border-radius: 8px; }
+      input { margin: 8px 0 14px; border: 1px solid #777f70; background: #07090d; color: #fff; padding: 12px; }
+      button { border: 0; background: #d4d8aa; color: #080a08; font-weight: 700; cursor: pointer; }
+      p { min-height: 20px; color: #ffaaa3; }
+    </style>
+  </head>
+  <body>
+    <form id="login">
+      <h1>Nexzon inquiries</h1>
+      <label for="password">Admin password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
+      <p id="status" role="status"></p>
+    </form>
+    <script>
+      document.querySelector("#login").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const password = event.currentTarget.elements.password.value;
+        const response = await fetch("/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password })
+        });
+        if (response.ok) location.href = "/admin";
+        else document.querySelector("#status").textContent = "Invalid password.";
+      });
+    </script>
+  </body>
+</html>

@@ -169,7 +169,7 @@ chatForm.addEventListener("submit", (event) => {
   window.setTimeout(() => addChatMessage(assistantReply(question), "bot"), 350);
 });
 
-document.querySelector(".contact-form").addEventListener("submit", (event) => {
+document.querySelector(".contact-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
@@ -178,8 +178,23 @@ document.querySelector(".contact-form").addEventListener("submit", (event) => {
   const email = String(fields.get("email")).trim();
   const service = String(fields.get("service")).trim();
   const idea = String(fields.get("idea")).trim();
-  const subject = encodeURIComponent(`Website enquiry: ${service}`);
-  const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nService: ${service}\n\nProject idea:\n${idea}`);
-  document.querySelector(".form-status").textContent = "Your email draft is ready. Send it from your email app to complete your enquiry.";
-  window.location.href = `mailto:nexzontechnologies10818@gmail.com?subject=${subject}&body=${body}`;
+  const status = document.querySelector(".form-status");
+  const submitButton = form.querySelector('[type="submit"]');
+  submitButton.disabled = true;
+  status.textContent = "Sending your enquiry…";
+  try {
+    const response = await fetch("/api/inquiries", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, service, idea }),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Unable to send your enquiry");
+    form.reset();
+    status.textContent = "Thanks — your enquiry has been received. Nexzon Technologies will follow up.";
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    submitButton.disabled = false;
+  }
 });

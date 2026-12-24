@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inquiries — Nexzon Technologies</title>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; background: #f3efdf; color: #171916; }
+      header { display: flex; justify-content: space-between; align-items: center; padding: 18px 28px; background: #07090d; color: #fff; }
+      button, select { font: inherit; }
+      button { border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+      main { padding: 24px; max-width: 1100px; margin: auto; }
+      .count { color: #60655c; }
+      .inquiry { border: 1px solid #cbcdbd; border-radius: 12px; margin: 14px 0; padding: 16px; background: #fff; }
+      .top { display: flex; justify-content: space-between; gap: 16px; }
+      .top strong { font-size: 18px; }
+      .meta { color: #60655c; }
+      .idea { white-space: pre-wrap; margin: 14px 0; }
+      select { padding: 7px; border-radius: 8px; }
+      .empty { padding: 60px 0; text-align: center; color: #60655c; }
+    </style>
+  </head>
+  <body>
+    <header><strong>Nexzon inquiries</strong><button id="logout">Sign out</button></header>
+    <main>
+      <p class="count" id="count"></p>
+      <div id="inquiries"></div>
+    </main>
+    <script>
+      async function load() {
+        const response = await fetch("/api/admin/inquiries");
+        if (response.redirected) return location.reload();
+        const inquiries = await response.json();
+        document.querySelector("#count").textContent = `${inquiries.length} inquiry${inquiries.length === 1 ? "" : "ies"}`;
+        const container = document.querySelector("#inquiries");
+        container.innerHTML = "";
+        if (!inquiries.length) {
+          container.innerHTML = '<p class="empty">No inquiries yet.</p>';
+          return;
+        }
+        inquiries.forEach((item) => {
+          const article = document.createElement("article");
+          article.className = "inquiry";
+          article.innerHTML = `
+            <div class="top">
+              <div><strong></strong><div class="meta"></div></div>
+              <select aria-label="Inquiry status">
+                <option value="new">New</option>
+                <option value="contacted">Contacted</option>
+                <option value="closed">Closed</option>
+              </select>
+            </div>
+            <p class="meta"></p>
+            <p class="idea"></p>
+            <div class="meta"></div>`;
+          article.querySelector("strong").textContent = item.name;
+          article.querySelector(".top .meta").textContent = `${item.email} · ${item.service}`;
+          article.querySelectorAll(".meta")[1].textContent = `Received ${item.created_at} UTC`;
+          article.querySelector(".idea").textContent = item.idea;
+          const select = article.querySelector("select");
+          select.value = item.status;
+          select.addEventListener("change", async () => {
+            await fetch(`/api/admin/inquiries/${item.id}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ status: select.value })
+            });
+          });
+          container.append(article);
+        });
+      }
+      document.querySelector("#logout").addEventListener("click", async () => {
+        await fetch("/admin/logout", { method: "POST" });
+        location.href = "/admin/login";
+      });
+      load();
+    </script>
+  </body>
+</html>
