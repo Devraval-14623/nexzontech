@@ -6,6 +6,7 @@ const Database = require("better-sqlite3");
 const app = express();
 const port = Number(process.env.PORT || 3000);
 const adminPassword = process.env.ADMIN_PASSWORD;
+const adminApiKey = process.env.ADMIN_API_KEY;
 const dbPath = process.env.DATABASE_PATH || path.join(__dirname, "data", "inquiries.sqlite");
 const publicDir = path.join(__dirname, "nexzontech");
 
@@ -41,10 +42,17 @@ function readCookies(req) {
 
 function requireAdmin(req, res, next) {
   const token = readCookies(req).nexzon_admin;
-  if (!token || !sessions.has(token)) {
-    return res.redirect("/admin/login");
-  }
-  next();
+  const sessionIsValid = token && sessions.has(token);
+  const authorization = req.get("authorization") || "";
+  const apiKey = authorization.match(/^Bearer (.+)$/i)?.[1];
+  const providedKey = Buffer.from(apiKey || "");
+  const configuredKey = Buffer.from(adminApiKey || "");
+  const apiKeyIsValid = configuredKey.length > 0
+    && providedKey.length === configuredKey.length
+    && crypto.timingSafeEqual(providedKey, configuredKey);
+
+  if (sessionIsValid || apiKeyIsValid) return next();
+  res.redirect("/admin/login");
 }
 
 app.get("/admin/login", (req, res) => {

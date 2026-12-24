@@ -293,7 +293,15 @@ h1 em, h2 em {
 .contact-aside span { display: block; margin-bottom: 46px; color: var(--accent); font-size: 22px; }
 .contact-aside b { font-size: 14px; font-weight: 500; }
 .contact-aside p { margin: 5px 0 0; font-size: 13px; }
-.contact-form { display: flex; flex-direction: column; gap: 24px; }
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  padding: 26px;
+  background: rgba(5, 7, 10, .45);
+}
 .form-label { margin-bottom: 4px; color: #c8ced6; font-size: 11px; }
 .contact-form label { display: flex; flex-direction: column; gap: 8px; color: #b9b1a7; font-size: 13px; }
 .contact-form input, .contact-form textarea, .contact-form select {
@@ -309,7 +317,15 @@ h1 em, h2 em {
 }
 .contact-form input:focus, .contact-form textarea:focus, .contact-form select:focus { border-color: var(--accent); }
 .contact-form input::placeholder, .contact-form textarea::placeholder { color: #77818c; }
-.contact-form select option { color: var(--ink); }
+.contact-form select {
+  min-height: 46px;
+  border: 1px solid rgba(220,226,232,.55);
+  border-radius: 5px;
+  padding: 10px 12px;
+  background-color: #11151c;
+  color: var(--paper);
+}
+.contact-form select option { background-color: #fff; color: var(--ink); }
 .submit-button { display: inline-flex; justify-content: space-between; align-items: center; width: fit-content; min-width: 230px; border: 1px solid rgba(220,226,232,.35); border-radius: 5px; padding: 14px 16px; background: transparent; color: var(--paper); font-size: 13px; }
 .submit-button:hover { border-color: var(--accent); background: rgba(225,38,67,.08); }
 .contact-form small { max-width: 460px; color: #9ba3ac; font-size: 10px; line-height: 1.5; }
@@ -446,7 +462,7 @@ h1 em, h2 em {
   .contact { padding-top: 78px; padding-bottom: 84px; }
   .contact-grid { grid-template-columns: 1fr; gap: 32px; margin-top: 48px; }
   .contact-aside span { margin-bottom: 18px; }
-  .contact-form { gap: 22px; }
+  .contact-form { gap: 22px; padding: 20px; }
   .footer { align-items: flex-start; flex-direction: column; gap: 18px; padding-top: 30px; padding-bottom: 30px; }
   .chatbot-wrap { right: 16px; bottom: 16px; }
   .chat-toggle { min-height: 52px; padding: 0 16px; }
