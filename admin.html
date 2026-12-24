@@ -30,6 +30,11 @@
       async function load() {
         const response = await fetch("/api/admin/inquiries");
         if (response.redirected) return location.reload();
+        if (!response.ok) {
+          const result = await response.json();
+          document.querySelector("#count").textContent = result.error || "Unable to load inquiries.";
+          return;
+        }
         const inquiries = await response.json();
         document.querySelector("#count").textContent = `${inquiries.length} inquiry${inquiries.length === 1 ? "" : "ies"}`;
         const container = document.querySelector("#inquiries");
@@ -60,11 +65,18 @@
           const select = article.querySelector("select");
           select.value = item.status;
           select.addEventListener("change", async () => {
-            await fetch(`/api/admin/inquiries/${item.id}`, {
+            const response = await fetch(`/api/admin/inquiries/${item.id}`, {
               method: "PATCH",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ status: select.value })
             });
+            if (!response.ok) {
+              const result = await response.json();
+              select.value = item.status;
+              document.querySelector("#count").textContent = result.error || "Unable to update inquiry.";
+              return;
+            }
+            item.status = select.value;
           });
           container.append(article);
         });

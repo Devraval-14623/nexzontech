@@ -1,17 +1,19 @@
 # Nexzon Technologies
 
-The site uses a self-hosted Node.js backend and SQLite to store project enquiries.
+The website sends project enquiries to the Supabase database through the Node.js backend. The browser never receives the Supabase secret key. Admin dashboard and inquiry API access require the admin password/session; trusted server-side clients can optionally use `ADMIN_API_KEY`.
 
-## Run locally
+## Configure Supabase
+
+1. Run [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL Editor to create the inquiry table with row-level security enabled and no public read/write access.
+2. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the Supabase project settings. The publishable key is intended for app identification and does not grant table access by itself.
+3. Set `SUPABASE_SECRET_KEY` in the server's environment using the project secret key. Never put it in website JavaScript, commit it, or send it in chat. This backend-only key lets the server insert inquiries and read them after admin authentication.
+4. Set `ADMIN_PASSWORD`, then start the server.
 
 ```bash
-cp .env.example .env
 npm install
 npm start
 ```
 
-Set `ADMIN_PASSWORD` in `.env` before starting the server. Optionally set `ADMIN_API_KEY` for server-to-server access to the protected admin inquiry API. Generate a value with `openssl rand -hex 32` and store it only in the server environment; never put it in website JavaScript or commit it to the repository.
+Copy `.env.example` to `.env` for local development. Keep the actual `SUPABASE_SECRET_KEY` in `.env` or your hosting provider's secret settings; `.env` is ignored by Git.
 
-Open `http://localhost:3000`. The inquiry form submits to the backend.
-
-Open `http://localhost:3000/admin` to review enquiries. The admin page requires `ADMIN_PASSWORD`; the optional API key can be sent as an `Authorization: Bearer <key>` header to `/api/admin/inquiries` from trusted server-side clients. Public website form submissions are stored in SQLite and do not need an API key.
+Open `http://localhost:3000` for the site and `http://localhost:3000/admin` to review enquiries. Public form submissions are stored in Supabase; inquiry records are not publicly readable.
